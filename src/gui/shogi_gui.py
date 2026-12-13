@@ -49,23 +49,12 @@ class ShogiRenderer(BoardRenderer):
             y = i * self.square_size
             pygame.draw.line(surface, (0, 0, 0), (0, y),
                              (self.board_pixel_w, y), 1)
-        # Star points (hoshi) - use sq_to_pixel so flipping is handled
-        for r, f in [(2, 2), (2, 5), (2, 8), (5, 2), (5, 5), (5, 8),
-                     (8, 2), (8, 5), (8, 8)]:
-            if r < 9 and f < 9:
-                # The hoshi sit on grid intersections between ranks/files.
-                # Use sq_to_pixel to find the square's top-left, then the
-                # grid intersection is at the square's top-left corner.
-                # Internal (r, f) hoshi sits at intersection between squares
-                # (r, f) and (r-1, f+1) (for right-to-left files).
-                x, y = self.sq_to_pixel(r * 9 + f)
-                if self.flipped:
-                    cx = x + self.square_size
-                    cy = y + self.square_size
-                else:
-                    cx = x + self.square_size
-                    cy = y + self.square_size
-                pygame.draw.circle(surface, (0, 0, 0), (cx, cy), 3)
+        # Hoshi mark the four interior intersections at the board's thirds.
+        # They are fixed on the board and symmetric under a 180-degree flip.
+        for row in (3, 6):
+            for col in (3, 6):
+                center = (col * self.square_size, row * self.square_size)
+                pygame.draw.circle(surface, (0, 0, 0), center, 3)
 
     def _draw_pieces(self, surface: pygame.Surface, state: GameState):
         board = state.board_array()
